@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>A Quest de Momo ⚔️</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-family: "Press Start 2P", monospace;
+      }
+      #wrap {
+        position: relative;
+        width: min(100vw, 100vh);
+        height: min(100vw, 100vh);
+        max-width: 560px;
+        max-height: 560px;
+      }
+      #gc {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      #hud {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        background: rgba(0, 0, 0, 0.88);
+        border-bottom: 2px solid #ffd700;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .hn {
+        font-size: clamp(5px, 1.4vw, 9px);
+        color: #ffd700;
+        white-space: nowrap;
+      }
+      .bw {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .bl {
+        font-size: clamp(4px, 1.1vw, 7px);
+        color: #aaa;
+      }
+      .bb {
+        width: clamp(50px, 12vw, 90px);
+        height: 8px;
+        background: #222;
+        border: 1px solid #555;
+      }
+      .bf {
+        height: 100%;
+        transition: width 0.25s;
+      }
+      .bfh {
+        background: #e63946;
+      }
+      .bfm {
+        background: #4cc9f0;
+      }
+      .hr {
+        margin-left: auto;
+        font-size: clamp(4px, 1.1vw, 7px);
+        color: #aaa;
+        white-space: nowrap;
+      }
+      .ovr {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px;
+        text-align: center;
+        z-index: 20;
+      }
+      .ovr.on {
+        display: flex;
+      }
+      .ovr-bg {
+        background: rgba(0, 0, 0, 0.93);
+      }
+      .ovr-battle {
+        background: rgba(4, 4, 18, 0.97);
+        justify-content: flex-start;
+        gap: 0;
+      }
+      .otitle {
+        font-size: clamp(9px, 2.5vw, 18px);
+        color: #ffd700;
+        text-shadow: 3px 3px #8b6914;
+        line-height: 1.8;
+      }
+      .osub {
+        font-size: clamp(5px, 1.3vw, 9px);
+        color: #ccc;
+        line-height: 2;
+        max-width: 90%;
+      }
+      .gbtn {
+        font-family: "Press Start 2P", monospace;
+        font-size: clamp(6px, 1.5vw, 10px);
+        color: #000;
+        background: #ffd700;
+        border: none;
+        padding: 9px 18px;
+        cursor: pointer;
+        box-shadow: 3px 3px 0 #8b6914;
+        transition: 0.08s;
+      }
+      .gbtn:hover {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 #8b6914;
+      }
+      .gbtn:active {
+        transform: translate(3px, 3px);
+        box-shadow: none;
+      }
+      #arena {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        width: 100%;
+        padding: 8px 4px;
+        flex: 1;
+        min-height: 0;
+      }
+      .fi {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+      .fin {
+        font-size: clamp(5px, 1.3vw, 8px);
+        color: #ffd700;
+      }
+      .fi canvas {
+        image-rendering: pixelated;
+        width: clamp(60px, 15vw, 90px);
+        height: clamp(60px, 15vw, 90px);
+      }
+      .fbar {
+        width: clamp(70px, 17vw, 110px);
+        height: 9px;
+        background: #222;
+        border: 2px solid #444;
+      }
+      .fbf {
+        height: 100%;
+        transition: width 0.3s;
+      }
+      .fbfp {
+        background: #e63946;
+      }
+      .fbfe {
+        background: #882200;
+      }
+      .fhp {
+        font-size: clamp(4px, 1vw, 7px);
+        color: #aaa;
+      }
+      .vs {
+        font-size: clamp(14px, 4vw, 26px);
+        color: #e63946;
+        text-shadow: 2px 2px #600;
+        animation: vspulse 0.7s ease-in-out infinite alternate;
+      }
+      @keyframes vspulse {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.08);
+        }
+      }
+      #blog {
+        background: #08081a;
+        border-top: 2px solid #ffd700;
+        padding: 6px 10px;
+        width: 100%;
+        min-height: 55px;
+        max-height: 75px;
+        overflow-y: auto;
+        font-size: clamp(5px, 1.2vw, 8px);
+        line-height: 1.9;
+        color: #ddd;
+        flex-shrink: 0;
+      }
+      #bmenu {
+        background: #040410;
+        border-top: 2px solid #333;
+        padding: 7px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        flex-shrink: 0;
+      }
+      .bbtn {
+        font-family: "Press Start 2P", monospace;
+        font-size: clamp(5px, 1.2vw, 8px);
+        color: #ddd;
+        background: #0a0a28;
+        border: 2px solid #ffd700;
+        padding: 6px 10px;
+        cursor: pointer;
+        transition: 0.08s;
+      }
+      .bbtn:hover:not(:disabled) {
+        background: #1a1a48;
+        transform: translate(1px, 1px);
+      }
+      .bbtn:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+      .tletter {
+        background: rgba(255, 215, 0, 0.05);
+        border: 2px solid #ffd700;
+        padding: 14px;
+        max-width: 92%;
+        max-height: 52vh;
+        overflow-y: auto;
+        font-size: clamp(5px, 1.2vw, 8px);
+        line-height: 2.1;
+        text-align: left;
+        color: #ddd;
+      }
+      .tlh {
+        color: #ffd700;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: clamp(6px, 1.4vw, 9px);
+      }
+      .tlp {
+        margin-bottom: 8px;
+      }
+      .tls {
+        color: #e63946;
+        text-align: right;
+        margin-top: 10px;
+      }
+      #dpad {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        display: grid;
+        grid-template-columns: repeat(3, 36px);
+        grid-template-rows: repeat(3, 36px);
+        gap: 3px;
+        z-index: 10;
+        pointer-events: all;
+      }
+      .dp {
+        font-size: 14px;
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+      .dp.held {
+        background: rgba(255, 215, 0, 0.35);
+      }
+      #hint {
+        position: absolute;
+        bottom: 6px;
+        left: 8px;
+        font-size: clamp(4px, 1vw, 6px);
+        color: rgba(255, 255, 255, 0.3);
+        pointer-events: none;
+        z-index: 10;
+        line-height: 1.8;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-55px);
+          opacity: 0;
+        }
+      }
+      .dmgf {
+        position: absolute;
+        font-family: "Press Start 2P", monospace;
+        font-size: clamp(8px, 2vw, 12px);
+        pointer-events: none;
+        animation: floatUp 0.95s ease-out forwards;
+        z-index: 30;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-7px);
+        }
+        50% {
+          transform: translateX(7px);
+        }
+        80% {
+          transform: translateX(-4px);
+        }
+      }
+      .shake {
+        animation: shake 0.28s ease-in-out;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <canvas id="gc" width="320" height="320"></canvas>
+
+      <div id="hud">
+        <div class="hn">⚔ MOMO</div>
+        <div class="bw">
+          <span class="bl">HP</span>
+          <div class="bb">
+            <div class="bf bfh" id="hpb" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="bw">
+          <span class="bl">MP</span>
+          <div class="bb">
+            <div class="bf bfm" id="mpb" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="hr" id="hudR">Lv1 XP:0</div>
+      </div>
+
+      <div class="ovr ovr-bg on" id="oTitle">
+        <div class="otitle">⚔ A QUEST<br />DE MOMO ⚔</div>
+        <div class="osub">
+          Explore o mundo, enfrente monstros<br />e encontre o baú do tesouro!
+          🎁<br /><br />WASD / Setas para mover
+        </div>
+        <button class="gbtn" onclick="startGame()">▶ COMEÇAR</button>
+      </div>
+
+      <div class="ovr ovr-battle" id="oBattle">
+        <div id="arena">
+          <div class="fi" id="pFi">
+            <div class="fin">⚔ MOMO</div>
+            <canvas id="pSpr" width="80" height="80"></canvas>
+            <div class="fbar">
+              <div class="fbf fbfp" id="pBar" style="width: 100%"></div>
+            </div>
+            <div class="fhp" id="pHp"></div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="fi" id="eFi">
+            <div class="fin" id="eName">👾</div>
+            <canvas id="eSpr" width="80" height="80"></canvas>
+            <div class="fbar">
+              <div class="fbf fbfe" id="eBar" style="width: 100%"></div>
+            </div>
+            <div class="fhp" id="eHp"></div>
+          </div>
+        </div>
+        <div id="blog"></div>
+        <div id="bmenu">
+          <button class="bbtn" id="bAtk" onclick="bAct('atk')">⚔ ATACAR</button>
+          <button class="bbtn" id="bMag" onclick="bAct('mag')">✨ MAGIA</button>
+          <button class="bbtn" id="bPot" onclick="bAct('pot')">🧪 POÇÃO</button>
+          <button class="bbtn" id="bDef" onclick="bAct('def')">
+            🛡 DEFENDER
+          </button>
+        </div>
+      </div>
+
+      <div class="ovr ovr-bg" id="oWin">
+        <div class="otitle" id="winT" style="color: #2dc653"></div>
+        <div class="osub" id="winM"></div>
+        <button class="gbtn" onclick="closeWin()">▶ CONTINUAR</button>
+      </div>
+
+      <div class="ovr ovr-bg" id="oGO">
+        <div class="otitle" style="color: #e63946">✝ GAME OVER ✝</div>
+        <div class="osub">
+          Momo caiu em batalha...<br />Heróis nunca desistem!
+        </div>
+        <button class="gbtn" onclick="doRespawn()">🔄 RENASCER</button>
+      </div>
+
+      <div class="ovr ovr-bg" id="oTreasure">
+        <div class="otitle">🏆 QUEST CONCLUÍDA! 🏆</div>
+        <div class="tletter">
+          <div class="tlh">💌 Para o Momo — Amor da Minha Vida 💌</div>
+          <p class="tlp">Momo, meu herói favorito,</p>
+          <p class="tlp">
+            Você acabou de vencer goblins, lobos, magos e até um dragão de
+            cristal... mas sabe qual foi a sua maior conquista? O meu coração.
+            ❤️
+          </p>
+          <p class="tlp">
+            Eu te amo de um jeito que não cabe em palavras — nem nas minhas, nem
+            nas de nenhum livro de feitiços. Te amo quando você passa horas
+            planejando uma campanha com aquele brilho no olho. Te amo quando
+            você faz vozes ridículas pros NPCs e acha que está sendo sério. Te
+            amo até quando você rola um 1 natural e culpa o dado.
+          </p>
+          <p class="tlp">
+            Cada aventura que você cria me lembra o quanto você é especial —
+            criativo, apaixonado, engraçado e único do seu próprio jeito. Ao seu
+            lado, até a vida real parece uma quest incrível.
+          </p>
+          <p class="tlp">
+            Quero ser sua companheira de party pra sempre. Quero rolar dados
+            contigo, dividir mapas, enfrentar chefões e celebrar cada vitória —
+            grande ou pequena. Quero passar o resto da minha vida do seu lado,
+            meu amorzinhu lindu =3 🐉
+          </p>
+          <p class="tlp">Essa quest não tem fim — e eu não quero que tenha.</p>
+          <div class="tls">
+            Com todo o meu amor, agora e sempre,<br />Sua jogadora favorita 🗡️✨
+          </div>
+        </div>
+        <button class="gbtn" onclick="location.reload()">
+          🔄 JOGAR NOVAMENTE
+        </button>
+      </div>
+
+      <div id="dpad">
+        <div></div>
+        <div class="dp" id="dU">▲</div>
+        <div></div>
+        <div class="dp" id="dL">◀</div>
+        <div></div>
+        <div class="dp" id="dR">▶</div>
+        <div></div>
+        <div class="dp" id="dD">▼</div>
+        <div></div>
+      </div>
+      <div id="hint">WASD / SETAS = mover | Minimap no canto ↗</div>
+    </div>
+
+    <script>
+      "use strict";
+
+      // ═══ CANVAS ═══
+      const GC = document.getElementById("gc");
+      const CTX = GC.getContext("2d");
+      const W = 320,
+        H = 320;
+
+      // ═══ TILE TYPES ═══
+      const T = {
+        GRASS: 0,
+        TREE: 1,
+        WATER: 2,
+        PATH: 3,
+        STONE: 4,
+        WALL: 5,
+        CHEST: 6,
+        DOOR: 7,
+        LAVA: 8,
+      };
+      const WALKABLE = new Set([T.GRASS, T.PATH, T.STONE, T.DOOR, T.CHEST]);
+      const COLS = 40,
+        ROWS = 40,
+        VP = 20;
+      const TS = W / VP; // 16px per tile
+
+      // ═══ SEEDED RNG ═══
+      function makeRng(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      // ═══ MAP ═══
+      let MAP = [];
+      function tset(x, y, t) {
+        if (x >= 0 && x < COLS && y >= 0 && y < ROWS) MAP[y][x] = t;
+      }
+      function tget(x, y) {
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return T.WALL;
+        return MAP[y][x];
+      }
+      function frect(x, y, w, h, t) {
+        for (let dy = 0; dy < h; dy++)
+          for (let dx = 0; dx < w; dx++) tset(x + dx, y + dy, t);
+      }
+      function border(x, y, w, h, t) {
+        for (let dx = 0; dx < w; dx++) {
+          tset(x + dx, y, t);
+          tset(x + dx, y + h - 1, t);
+        }
+        for (let dy = 1; dy < h - 1; dy++) {
+          tset(x, y + dy, t);
+          tset(x + w - 1, y + dy, t);
+        }
+      }
+
+      function buildMap() {
+        const rng = makeRng(42);
+        MAP = Array.from({ length: ROWS }, () => Array(COLS).fill(T.GRASS));
+        for (let y = 0; y < ROWS; y++)
+          for (let x = 0; x < COLS; x++) if (rng() < 0.17) MAP[y][x] = T.TREE;
+        // paths
+        const MY = ROWS >> 1,
+          MX = COLS >> 1;
+        for (let x = 0; x < COLS; x++)
+          for (let w = 0; w < 3; w++) tset(x, MY + w, T.PATH);
+        for (let y = 0; y < ROWS; y++)
+          for (let w = 0; w < 3; w++) tset(MX + w, y, T.PATH);
+        // river + bridge
+        for (let y = 0; y < ROWS; y++) {
+          if (y < MY - 1 || y > MY + 3) {
+            tset(11, y, T.WATER);
+            tset(12, y, T.WATER);
+          }
+        }
+        for (let w = 0; w < 4; w++) {
+          tset(11, MY + w, T.PATH);
+          tset(12, MY + w, T.PATH);
+        }
+        // 4 dungeon rooms
+        [
+          [4, 4],
+          [27, 4],
+          [4, 27],
+          [27, 27],
+        ].forEach(([rx, ry]) => {
+          frect(rx, ry, 8, 6, T.STONE);
+          border(rx - 1, ry - 1, 10, 8, T.WALL);
+          tset(rx + 3, ry + 6, T.PATH);
+          tset(rx + 4, ry + 6, T.PATH); // door gap
+          tset(rx + 3, ry + 5, T.DOOR);
+          tset(rx + 4, ry + 5, T.DOOR);
+        });
+        // lava
+        frect(17, 2, 5, 4, T.LAVA);
+        // chest (goal)
+        tset(30, 30, T.CHEST);
+        // clear spawn
+        for (let dy = -2; dy <= 2; dy++)
+          for (let dx = -2; dx <= 2; dx++) tset(MX + dx, MY + dy, T.PATH);
+      }
+
+      // ═══ SPRITES (pre-rendered offscreen canvases) ═══
+      function mc(sz) {
+        const c = document.createElement("canvas");
+        c.width = c.height = sz;
+        return c;
+      }
+
+      function sprHero(dir, frame) {
+        const c = mc(32),
+          x = c.getContext("2d"),
+          s = 2;
+        x.fillStyle = "rgba(0,0,0,.2)";
+        x.fillRect(6 * s, 15 * s, 4 * s, s);
+        x.fillStyle = "#1a3a6e";
+        x.fillRect(3 * s, 8 * s, 10 * s, 6 * s);
+        x.fillStyle = "#4a78c8";
+        x.fillRect(4 * s, 6 * s, 8 * s, 7 * s);
+        x.fillStyle = "#FFD700";
+        x.fillRect(4 * s, 9 * s, 8 * s, s);
+        x.fillStyle = "#F5CBA7";
+        x.fillRect(4 * s, 2 * s, 8 * s, 5 * s);
+        x.fillStyle = "#3d2b1f";
+        x.fillRect(4 * s, s, 8 * s, 3 * s);
+        x.fillRect(3 * s, 2 * s, s, 2 * s);
+        x.fillRect(13 * s, 2 * s, s, 2 * s);
+        x.fillStyle = "#111";
+        if (dir === 1) {
+          x.fillRect(6 * s, 4 * s, 2 * s, s);
+          x.fillRect(10 * s, 4 * s, 2 * s, s);
+        } else if (dir === 2) {
+          x.fillRect(5 * s, 4 * s, 2 * s, 2 * s);
+          x.fillRect(9 * s, 4 * s, 2 * s, 2 * s);
+        } else if (dir === 3) {
+          x.fillRect(7 * s, 4 * s, 2 * s, 2 * s);
+          x.fillRect(11 * s, 4 * s, 2 * s, 2 * s);
+        } else {
+          x.fillRect(6 * s, 4 * s, 2 * s, 2 * s);
+          x.fillRect(10 * s, 4 * s, 2 * s, 2 * s);
+        }
+        x.fillStyle = "#c0c0c0";
+        x.fillRect(13 * s, 4 * s, 2 * s, 8 * s);
+        x.fillStyle = "#B8860B";
+        x.fillRect(12 * s, 7 * s, 4 * s, 2 * s);
+        x.fillStyle = "#8B4513";
+        x.fillRect(13 * s, s, 2 * s, 4 * s);
+        x.fillStyle = "#8b3a3a";
+        x.fillRect(s, 5 * s, 3 * s, 6 * s);
+        x.fillStyle = "#FFD700";
+        x.fillRect(2 * s, 6 * s, s, 4 * s);
+        x.fillRect(s, 7 * s, 3 * s, 2 * s);
+        x.fillStyle = "#1a2a4e";
+        x.fillRect(4 * s, 13 * s, 3 * s, 2 * s);
+        x.fillRect(9 * s, 13 * s, 3 * s, 2 * s);
+        x.fillStyle = "#2a1a0a";
+        const fo = frame ? s : -s;
+        x.fillRect(4 * s, 14 * s + fo, 3 * s, 2 * s);
+        x.fillRect(9 * s, 14 * s - fo, 3 * s, 2 * s);
+        return c;
+      }
+
+      function sprGoblin() {
+        const c = mc(32),
+          x = c.getContext("2d"),
+          s = 2;
+        x.fillStyle = "#4CAF50";
+        x.fillRect(4 * s, 5 * s, 8 * s, 8 * s);
+        x.fillRect(5 * s, 3 * s, 6 * s, 4 * s);
+        x.fillStyle = "#388E3C";
+        x.fillRect(3 * s, 2 * s, 2 * s, 3 * s);
+        x.fillRect(11 * s, 2 * s, 2 * s, 3 * s);
+        x.fillStyle = "#FFEB3B";
+        x.fillRect(6 * s, 4 * s, 2 * s, 2 * s);
+        x.fillRect(10 * s, 4 * s, 2 * s, 2 * s);
+        x.fillStyle = "#E53935";
+        x.fillRect(6 * s, 7 * s, 4 * s, 2 * s);
+        x.fillStyle = "#2E7D32";
+        x.fillRect(s, 7 * s, 3 * s, 5 * s);
+        x.fillRect(12 * s, 7 * s, 3 * s, 5 * s);
+        x.fillRect(3 * s, 12 * s, 3 * s, 3 * s);
+        x.fillRect(10 * s, 12 * s, 3 * s, 3 * s);
+        return c;
+      }
+      function sprWolf() {
+        const c = mc(32),
+          x = c.getContext("2d"),
+          s = 2;
+        x.fillStyle = "#37474F";
+        x.fillRect(2 * s, 8 * s, 12 * s, 5 * s);
+        x.fillRect(5 * s, 3 * s, 7 * s, 7 * s);
+        x.fillStyle = "#546E7A";
+        x.fillRect(5 * s, s, 3 * s, 3 * s);
+        x.fillRect(9 * s, s, 3 * s, 3 * s);
+        x.fillStyle = "#FF5252";
+        x.fillRect(6 * s, 5 * s, 2 * s, 2 * s);
+        x.fillRect(10 * s, 5 * s, 2 * s, 2 * s);
+        x.fillStyle = "#ECEFF1";
+        x.fillRect(6 * s, 8 * s, 5 * s, 2 * s);
+        x.fillStyle = "#37474F";
+        [
+          [2, 13],
+          [6, 13],
+          [10, 13],
+          [13, 13],
+        ].forEach(([cx, cy]) => x.fillRect(cx * s, cy * s, 2 * s, 2 * s));
+        x.fillRect(13 * s, 10 * s, 3 * s, s);
+        x.fillRect(14 * s, 11 * s, 2 * s, s);
+        x.fillRect(13 * s, 12 * s, s, s);
+        return c;
+      }
+      function sprMage() {
+        const c = mc(32),
+          x = c.getContext("2d"),
+          s = 2;
+        x.fillStyle = "#4A148C";
+        x.fillRect(4 * s, 5 * s, 8 * s, 9 * s);
+        x.fillRect(5 * s, 2 * s, 6 * s, 5 * s);
+        x.fillRect(6 * s, 0, 4 * s, 3 * s);
+        x.fillStyle = "#F5CBA7";
+        x.fillRect(5 * s, 4 * s, 6 * s, 4 * s);
+        x.fillStyle = "#FF6F00";
+        x.fillRect(6 * s, 5 * s, 2 * s, 2 * s);
+        x.fillRect(10 * s, 5 * s, 2 * s, 2 * s);
+        x.fillStyle = "#FFD700";
+        x.fillRect(5 * s, s, 2 * s, s);
+        x.fillRect(9 * s, 0, 2 * s, s);
+        x.fillRect(7 * s, 2 * s, 2 * s, s);
+        x.fillStyle = "#CE93D8";
+        x.fillRect(s, 7 * s, 3 * s, 7 * s);
+        x.fillRect(12 * s, 7 * s, 3 * s, 7 * s);
+        x.fillStyle = "#FFD700";
+        x.fillRect(13 * s, 4 * s, 3 * s, 2 * s);
+        x.fillStyle = "rgba(255,180,0,.8)";
+        for (let i = 0; i < 3; i++) x.fillRect((14 + i) * s, (3 - i) * s, s, s);
+        x.fillStyle = "#4A148C";
+        x.fillRect(4 * s, 14 * s, 3 * s, 2 * s);
+        x.fillRect(9 * s, 14 * s, 3 * s, 2 * s);
+        return c;
+      }
+      function sprDragon() {
+        const c = mc(32),
+          x = c.getContext("2d"),
+          s = 2;
+        x.fillStyle = "#80DEEA";
+        x.fillRect(4 * s, 6 * s, 10 * s, 8 * s);
+        x.fillRect(5 * s, 2 * s, 8 * s, 6 * s);
+        x.fillStyle = "#4DD0E1";
+        x.fillRect(5 * s, s, 3 * s, 3 * s);
+        x.fillRect(10 * s, s, 3 * s, 3 * s);
+        x.fillRect(s, 4 * s, 4 * s, 6 * s);
+        x.fillRect(13 * s, 4 * s, 4 * s, 6 * s);
+        x.fillStyle = "#FF6F00";
+        x.fillRect(6 * s, 3 * s, 2 * s, 2 * s);
+        x.fillRect(10 * s, 3 * s, 2 * s, 2 * s);
+        x.fillStyle = "#fff";
+        x.fillRect(6 * s, 6 * s, 3 * s, 2 * s);
+        x.fillRect(9 * s, 6 * s, 3 * s, 2 * s);
+        x.fillStyle = "#4DD0E1";
+        x.fillRect(4 * s, 14 * s, 3 * s, 2 * s);
+        x.fillRect(10 * s, 14 * s, 3 * s, 2 * s);
+        x.fillRect(14 * s, 10 * s, 3 * s, s);
+        x.fillRect(15 * s, 11 * s, 2 * s, s);
+        x.fillRect(15 * s, 12 * s, s, s);
+        x.fillStyle = "rgba(255,111,0,.7)";
+        for (let i = 0; i < 3; i++) x.fillRect((13 + i) * s, (2 + i) * s, s, s);
+        return c;
+      }
+      function sprChest() {
+        const c = mc(16),
+          x = c.getContext("2d");
+        x.fillStyle = "#8B6914";
+        x.fillRect(2, 5, 12, 7);
+        x.fillStyle = "#FFD700";
+        x.fillRect(1, 4, 14, 3);
+        x.fillStyle = "#B8860B";
+        x.fillRect(3, 7, 10, 4);
+        x.fillStyle = "#FFD700";
+        x.fillRect(7, 8, 2, 2);
+        return c;
+      }
+
+      // Cache all sprites once
+      const SPR_HERO = [
+        [0, 1],
+        [0, 1],
+        [0, 1],
+        [0, 1],
+      ].map((_, dir) => [0, 1].map((f) => sprHero(dir, f)));
+      const SPR = {
+        goblin: sprGoblin(),
+        wolf: sprWolf(),
+        mage: sprMage(),
+        dragon: sprDragon(),
+        chest: sprChest(),
+      };
+
+      // ═══ MONSTER DEFS ═══
+      const MDEFS = [
+        {
+          id: "goblin",
+          name: "Goblin",
+          emoji: "👺",
+          hp: 70,
+          atk: 10,
+          def: 3,
+          xp: 30,
+          zone: [0, 0, 18, 18],
+        },
+        {
+          id: "wolf",
+          name: "Lobo Sombrio",
+          emoji: "🐺",
+          hp: 110,
+          atk: 17,
+          def: 5,
+          xp: 55,
+          zone: [18, 0, 40, 22],
+        },
+        {
+          id: "mage",
+          name: "Mago Sombrio",
+          emoji: "🧙",
+          hp: 140,
+          atk: 21,
+          def: 8,
+          xp: 85,
+          zone: [0, 22, 22, 40],
+        },
+        {
+          id: "dragon",
+          name: "Dragão de Cristal",
+          emoji: "🐉",
+          hp: 220,
+          atk: 27,
+          def: 13,
+          xp: 220,
+          zone: [22, 22, 40, 40],
+          boss: true,
+        },
+      ];
+
+      // ═══ GAME STATE ═══
+      let GS = "title";
+      let player, monsters, dead, bt;
+      let keys = {};
+      let lastT = 0;
+
+      function initPlayer() {
+        player = {
+          wx: COLS / 2 + 0.5,
+          wy: ROWS / 2 + 0.5,
+          hp: 200,
+          maxHp: 200,
+          mp: 6000,
+          maxMp: 6000,
+          xp: 0,
+          lv: 1,
+          potions: 3,
+          dir: 0,
+          frame: 0,
+          fTimer: 0,
+          moving: false,
+          spd: 3.5,
+        };
+      }
+
+      function spawnMonsters() {
+        const rng = makeRng(77);
+        monsters = [];
+        dead = new Set();
+        MDEFS.forEach((def) => {
+          const cnt = def.boss ? 1 : 6;
+          const [x1, y1, x2, y2] = def.zone;
+          let placed = 0,
+            tries = 0;
+          while (placed < cnt && tries < 300) {
+            tries++;
+            const mx = Math.floor(x1 + rng() * (x2 - x1));
+            const my = Math.floor(y1 + rng() * (y2 - y1));
+            if (!WALKABLE.has(tget(mx, my))) continue;
+            if (
+              Math.abs(mx - Math.round(player.wx)) < 4 &&
+              Math.abs(my - Math.round(player.wy)) < 4
+            )
+              continue;
+            monsters.push({
+              id: def.id,
+              name: def.name,
+              emoji: def.emoji,
+              hp: def.hp,
+              maxHp: def.hp,
+              atk: def.atk,
+              def: def.def,
+              xpDrop: def.xp,
+              spr: SPR[def.id],
+              boss: !!def.boss,
+              wx: mx + 0.5,
+              wy: my + 0.5,
+              aggro: false,
+              mTimer: 0,
+            });
+            placed++;
+          }
+        });
+      }
+
+      // ═══ INPUT ═══
+      const KMAP = {
+        ArrowUp: "u",
+        ArrowDown: "d",
+        ArrowLeft: "l",
+        ArrowRight: "r",
+        w: "u",
+        s: "d",
+        a: "l",
+        d: "r",
+        W: "u",
+        S: "d",
+        A: "l",
+        D: "r",
+      };
+      window.addEventListener("keydown", (e) => {
+        const k = KMAP[e.key];
+        if (k) {
+          keys[k] = true;
+          e.preventDefault();
+        }
+      });
+      window.addEventListener("keyup", (e) => {
+        const k = KMAP[e.key];
+        if (k) delete keys[k];
+      });
+
+      [
+        ["dU", "u"],
+        ["dD", "d"],
+        ["dL", "l"],
+        ["dR", "r"],
+      ].forEach(([id, k]) => {
+        const el = document.getElementById(id);
+        const on = () => {
+          keys[k] = true;
+          el.classList.add("held");
+        };
+        const off = () => {
+          delete keys[k];
+          el.classList.remove("held");
+        };
+        el.addEventListener("pointerdown", on);
+        el.addEventListener("pointerup", off);
+        el.addEventListener("pointercancel", off);
+        el.addEventListener("pointerleave", off);
+      });
+
+      // ═══ HUD ═══
+      function refreshHUD() {
+        document.getElementById("hpb").style.width =
+          (player.hp / player.maxHp) * 100 + "%";
+        document.getElementById("mpb").style.width =
+          (player.mp / player.maxMp) * 100 + "%";
+        document.getElementById("hudR").textContent =
+          "Lv" + player.lv + " XP:" + player.xp;
+      }
+      function showOvr(id) {
+        document.getElementById(id).classList.add("on");
+      }
+      function hideOvr(id) {
+        document.getElementById(id).classList.remove("on");
+      }
+
+      // ═══ DAMAGE FLOATERS ═══
+      function floatDmg(txt, color, px, py) {
+        const wrap = document.getElementById("wrap");
+        const r = wrap.getBoundingClientRect();
+        const d = document.createElement("div");
+        d.className = "dmgf";
+        d.textContent = txt;
+        d.style.color = color;
+        d.style.left = px * r.width + "px";
+        d.style.top = py * r.height + "px";
+        wrap.appendChild(d);
+        setTimeout(() => d.remove(), 1000);
+      }
+
+      // ═══ BATTLE ═══
+      function enterBattle(idx) {
+        if (GS !== "world") return;
+        const m = monsters[idx];
+        if (!m || dead.has(idx)) return;
+        GS = "battle";
+        bt = { idx, eHp: m.hp, eMaxHp: m.hp, locked: false, pdef: false };
+        // draw battle sprites
+        blit("pSpr", 80, SPR_HERO[0][0]);
+        blit("eSpr", 80, m.spr);
+        document.getElementById("eName").textContent =
+          m.emoji + " " + m.name.toUpperCase();
+        updBUI();
+        setLog(m.emoji + " " + m.name + " apareceu!");
+        enBtns();
+        showOvr("oBattle");
+      }
+
+      function blit(id, sz, src) {
+        const c = document.getElementById(id);
+        c.width = c.height = sz;
+        const x = c.getContext("2d");
+        x.clearRect(0, 0, sz, sz);
+        x.imageSmoothingEnabled = false;
+        x.drawImage(src, 0, 0, sz, sz);
+      }
+      function updBUI() {
+        document.getElementById("pBar").style.width =
+          (player.hp / player.maxHp) * 100 + "%";
+        document.getElementById("eBar").style.width =
+          (bt.eHp / bt.eMaxHp) * 100 + "%";
+        document.getElementById("pHp").textContent =
+          player.hp + "/" + player.maxHp;
+        document.getElementById("eHp").textContent = bt.eHp + "/" + bt.eMaxHp;
+        document.getElementById("bPot").textContent =
+          "🧪 POÇÃO(" + player.potions + ")";
+        document.getElementById("bMag").disabled = player.mp < 20;
+        document.getElementById("bPot").disabled = player.potions <= 0;
+        refreshHUD();
+      }
+      function setLog(t) {
+        document.getElementById("blog").innerHTML = t;
+      }
+      function addLog(t) {
+        document.getElementById("blog").innerHTML += "<br>" + t;
+      }
+      function enBtns() {
+        ["bAtk", "bMag", "bPot", "bDef"].forEach(
+          (id) => (document.getElementById(id).disabled = false),
+        );
+        updBUI();
+      }
+      function disBtns() {
+        ["bAtk", "bMag", "bPot", "bDef"].forEach(
+          (id) => (document.getElementById(id).disabled = true),
+        );
+      }
+
+      function bAct(type) {
+        if (bt.locked || GS !== "battle") return;
+        bt.locked = true;
+        bt.pdef = false;
+        disBtns();
+        const m = monsters[bt.idx];
+        let log = "";
+
+        if (type === "atk") {
+          const dmg = Math.max(
+            4,
+            Math.floor(Math.random() * 14 + 12 + player.lv * 2) - m.def,
+          );
+          bt.eHp = Math.max(0, bt.eHp - dmg);
+          log = "⚔ Momo atacou! " + dmg + " de dano!";
+          floatDmg("-" + dmg, "#FF4444", 0.65, 0.2);
+          shakeEl("eFi");
+        } else if (type === "mag") {
+          const dmg = Math.floor(Math.random() * 24 + 20 + player.lv * 3);
+          player.mp = Math.max(0, player.mp - 20);
+          bt.eHp = Math.max(0, bt.eHp - dmg);
+          log = "✨ Bola de Fogo! " + dmg + " de dano mágico!";
+          floatDmg("✨-" + dmg, "#CC44FF", 0.65, 0.2);
+          shakeEl("eFi");
+        } else if (type === "pot") {
+          const heal = Math.floor(Math.random() * 20 + 35);
+          player.hp = Math.min(player.maxHp, player.hp + heal);
+          player.potions--;
+          log = "🧪 Poção! Recuperou " + heal + " HP!";
+          floatDmg("+" + heal + "❤", "#22FF88", 0.15, 0.2);
+          setLog(log);
+          updBUI();
+          setTimeout(enemyTurn, 1100);
+          return;
+        } else if (type === "def") {
+          bt.pdef = true;
+          log = "🛡 Momo adota postura defensiva!";
+          floatDmg("🛡!", "#4488FF", 0.15, 0.2);
+        }
+
+        setLog(log);
+        updBUI();
+        if (bt.eHp <= 0) {
+          setTimeout(battleWin, 700);
+          return;
+        }
+        setTimeout(enemyTurn, 1100);
+      }
+
+      function enemyTurn() {
+        if (GS !== "battle") return;
+        const m = monsters[bt.idx];
+        const dmg = Math.max(
+          2,
+          Math.floor(Math.random() * 8 + m.atk) - (bt.pdef ? 9 : 0),
+        );
+        player.hp = Math.max(0, player.hp - dmg);
+        const s = bt.pdef ? " (bloqueado!)" : "";
+        addLog(
+          m.emoji + " " + m.name + " atacou! " + dmg + " de dano" + s + "!",
+        );
+        floatDmg("-" + dmg, "#FF8800", 0.15, 0.2);
+        shakeEl("pFi");
+        bt.pdef = false;
+        updBUI();
+        if (player.hp <= 0) {
+          setTimeout(() => {
+            hideOvr("oBattle");
+            showOvr("oGO");
+            GS = "gameover";
+          }, 700);
+          return;
+        }
+        setTimeout(() => {
+          bt.locked = false;
+          enBtns();
+        }, 350);
+      }
+
+      function battleWin() {
+        const m = monsters[bt.idx];
+        dead.add(bt.idx);
+        m.hp = 0;
+        player.xp += m.xpDrop;
+        let lvMsg = "";
+        while (player.xp >= player.lv * 100) {
+          player.xp -= player.lv * 100;
+          player.lv++;
+          player.maxHp += 15;
+          player.maxMp += 10;
+          player.hp = Math.min(player.maxHp, player.hp + 20);
+          player.mp = Math.min(player.maxMp, player.mp + 10);
+          player.potions = Math.min(5, player.potions + 1);
+          lvMsg += "\n🌟 LEVEL UP! Momo é Lv." + player.lv + "!";
+        }
+        player.hp = Math.min(
+          player.maxHp,
+          player.hp + Math.floor(player.maxHp * 0.18),
+        );
+        refreshHUD();
+        hideOvr("oBattle");
+        document.getElementById("winT").textContent =
+          "✦ " + m.name + " DERROTADO! ✦";
+        document.getElementById("winM").innerHTML = (
+          "+" +
+          m.xpDrop +
+          " XP! HP restaurado!" +
+          lvMsg
+        ).replace(/\n/g, "<br>");
+        showOvr("oWin");
+        GS = "win";
+      }
+
+      function closeWin() {
+        hideOvr("oWin");
+        GS = "world";
+      }
+
+      function doRespawn() {
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        player.potions = 3;
+        player.wx = COLS / 2 + 0.5;
+        player.wy = ROWS / 2 + 0.5;
+        refreshHUD();
+        hideOvr("oGO");
+        GS = "world";
+      }
+
+      function shakeEl(id) {
+        const el = document.getElementById(id);
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+        setTimeout(() => el.classList.remove("shake"), 300);
+      }
+
+      // ═══ RENDER ═══
+      const TCOL = {
+        [T.GRASS]: "#2D5A27",
+        [T.TREE]: "#1A4A15",
+        [T.WATER]: "#1A4A7A",
+        [T.PATH]: "#9A7A50",
+        [T.STONE]: "#525252",
+        [T.WALL]: "#3A3A3A",
+        [T.DOOR]: "#8B4513",
+        [T.LAVA]: "#CC3300",
+        [T.CHEST]: "#B8860B",
+      };
+      const TCOL2 = {
+        [T.GRASS]: "#3A7A32",
+        [T.TREE]: "#2D5A27",
+        [T.STONE]: "#626262",
+      };
+
+      function render(now) {
+        CTX.clearRect(0, 0, W, H);
+        if (GS === "title") return;
+
+        const cx = player.wx,
+          cy = player.wy;
+        const ox = cx - VP / 2,
+          oy = cy - VP / 2;
+
+        // tiles
+        for (let ty = 0; ty <= VP; ty++) {
+          for (let tx = 0; tx <= VP; tx++) {
+            const mx = Math.floor(ox + tx),
+              my = Math.floor(oy + ty);
+            if (mx < 0 || mx >= COLS || my < 0 || my >= ROWS) continue;
+            const tile = MAP[my][mx];
+            const sx = (mx - ox) * TS,
+              sy = (my - oy) * TS;
+            CTX.fillStyle = TCOL[tile] ?? "#444";
+            CTX.fillRect(
+              Math.floor(sx),
+              Math.floor(sy),
+              Math.ceil(TS) + 1,
+              Math.ceil(TS) + 1,
+            );
+            if (tile === T.GRASS && (mx + my) % 3 === 0) {
+              CTX.fillStyle = TCOL2[T.GRASS];
+              CTX.fillRect(
+                Math.floor(sx + TS * 0.3),
+                Math.floor(sy + TS * 0.3),
+                Math.ceil(TS * 0.4),
+                Math.ceil(TS * 0.4),
+              );
+            }
+            if (tile === T.TREE) {
+              CTX.fillStyle = TCOL2[T.TREE];
+              CTX.fillRect(
+                Math.floor(sx + TS * 0.1),
+                Math.floor(sy + TS * 0.1),
+                Math.ceil(TS * 0.8),
+                Math.ceil(TS * 0.75),
+              );
+              CTX.fillStyle = "#6B4226";
+              CTX.fillRect(
+                Math.floor(sx + TS * 0.35),
+                Math.floor(sy + TS * 0.7),
+                Math.ceil(TS * 0.3),
+                Math.ceil(TS * 0.3),
+              );
+            }
+            if (tile === T.WATER) {
+              const w =
+                (Math.sin(now / 700 + (mx + my) * 0.5) * 0.5 + 0.5) * 0.35;
+              CTX.fillStyle = `rgba(80,180,255,${w})`;
+              CTX.fillRect(
+                Math.floor(sx),
+                Math.floor(sy),
+                Math.ceil(TS),
+                Math.ceil(TS),
+              );
+            }
+            if (tile === T.LAVA) {
+              const g =
+                (Math.sin(now / 400 + mx * 0.7 + my * 0.3) * 0.5 + 0.5) * 0.4;
+              CTX.fillStyle = `rgba(255,80,0,${g})`;
+              CTX.fillRect(
+                Math.floor(sx),
+                Math.floor(sy),
+                Math.ceil(TS),
+                Math.ceil(TS),
+              );
+            }
+            if (tile === T.CHEST) {
+              CTX.imageSmoothingEnabled = false;
+              CTX.drawImage(
+                SPR.chest,
+                Math.floor(sx),
+                Math.floor(sy),
+                Math.ceil(TS),
+                Math.ceil(TS),
+              );
+            }
+            if (tile === T.STONE && (mx + my) % 4 === 0) {
+              CTX.fillStyle = TCOL2[T.STONE];
+              CTX.fillRect(
+                Math.floor(sx + TS * 0.25),
+                Math.floor(sy + TS * 0.25),
+                Math.ceil(TS * 0.5),
+                Math.ceil(TS * 0.5),
+              );
+            }
+          }
+        }
+
+        // monsters
+        const mSz = TS * 2;
+        monsters.forEach((m, i) => {
+          if (dead.has(i)) return;
+          const sx = (m.wx - ox) * TS - mSz / 2,
+            sy = (m.wy - oy) * TS - mSz;
+          if (sx < -mSz || sx > W + mSz || sy < -mSz || sy > H + mSz) return;
+          CTX.imageSmoothingEnabled = false;
+          CTX.drawImage(
+            m.spr,
+            Math.floor(sx),
+            Math.floor(sy),
+            Math.ceil(mSz),
+            Math.ceil(mSz),
+          );
+          if (m.boss) {
+            CTX.fillStyle = "rgba(180,0,0,.8)";
+            CTX.fillRect(
+              Math.floor(sx),
+              Math.floor(sy - 11),
+              Math.ceil(mSz),
+              10,
+            );
+            CTX.fillStyle = "#FFD700";
+            CTX.font = '5px "Press Start 2P"';
+            CTX.fillText("★ BOSS", Math.floor(sx + 4), Math.floor(sy - 3));
+          }
+          if (m.aggro && !m.boss) {
+            CTX.fillStyle = "#333";
+            CTX.fillRect(Math.floor(sx), Math.floor(sy - 7), Math.ceil(mSz), 4);
+            CTX.fillStyle = "#E63946";
+            CTX.fillRect(
+              Math.floor(sx),
+              Math.floor(sy - 7),
+              Math.ceil((mSz * m.hp) / m.maxHp),
+              4,
+            );
+          }
+        });
+
+        // player
+        const pSz = TS * 2.4;
+        const psx = W / 2 - pSz / 2,
+          psy = H / 2 - pSz / 2;
+        CTX.imageSmoothingEnabled = false;
+        CTX.drawImage(
+          SPR_HERO[player.dir][player.frame],
+          Math.floor(psx),
+          Math.floor(psy),
+          Math.ceil(pSz),
+          Math.ceil(pSz),
+        );
+
+        // zone label
+        const zone =
+          cx < 18 && cy < 18
+            ? "🌿 Floresta dos Iniciantes"
+            : cx > 18 && cy < 20
+              ? "🏜 Planície do Vento"
+              : cx < 20 && cy > 22
+                ? "🌋 Cavernas das Sombras"
+                : "🐉 Cidadela do Dragão";
+        CTX.fillStyle = "rgba(0,0,0,.55)";
+        CTX.fillRect(2, H - 17, 185, 14);
+        CTX.fillStyle = "rgba(255,215,0,.85)";
+        CTX.font = '5px "Press Start 2P"';
+        CTX.fillText(zone, 4, H - 6);
+
+        // minimap
+        const MS = 58,
+          mts = MS / COLS,
+          mmx = W - MS - 4,
+          mmy = 4;
+        CTX.fillStyle = "rgba(0,0,0,.65)";
+        CTX.fillRect(mmx - 1, mmy - 1, MS + 2, MS + 2);
+        for (let r = 0; r < ROWS; r += 2)
+          for (let cc = 0; cc < COLS; cc += 2) {
+            const t = MAP[r][cc];
+            CTX.fillStyle =
+              t === T.WATER
+                ? "#2060A0"
+                : t === T.TREE
+                  ? "#1A4A15"
+                  : t === T.WALL || t === T.LAVA
+                    ? "#3A3A3A"
+                    : t === T.PATH || t === T.STONE || t === T.DOOR
+                      ? "#9A7A50"
+                      : "#2D5A27";
+            CTX.fillRect(
+              mmx + cc * mts,
+              mmy + r * mts,
+              mts * 2 + 0.5,
+              mts * 2 + 0.5,
+            );
+          }
+        monsters.forEach((m, i) => {
+          if (dead.has(i)) return;
+          CTX.fillStyle = m.boss ? "#FF8800" : "#FF4444";
+          CTX.fillRect(mmx + m.wx * mts - 1, mmy + m.wy * mts - 1, 2, 2);
+        });
+        CTX.fillStyle = "#FFD700";
+        CTX.fillRect(
+          mmx + player.wx * mts - 2,
+          mmy + player.wy * mts - 2,
+          4,
+          4,
+        );
+        // chest on minimap
+        CTX.fillStyle = "#FFD700";
+        CTX.fillRect(mmx + 30.5 * mts - 2, mmy + 30.5 * mts - 2, 4, 4);
+        CTX.strokeStyle = "rgba(255,215,0,.4)";
+        CTX.strokeRect(mmx, mmy, MS, MS);
+      }
+
+      // ═══ WORLD UPDATE ═══
+      function updateWorld(dt) {
+        let dx = 0,
+          dy = 0;
+        if (keys.u) {
+          dy = -1;
+          player.dir = 1;
+        }
+        if (keys.d) {
+          dy = 1;
+          player.dir = 0;
+        }
+        if (keys.l) {
+          dx = -1;
+          player.dir = 2;
+        }
+        if (keys.r) {
+          dx = 1;
+          player.dir = 3;
+        }
+        if (dx && dy) {
+          dx *= 0.7071;
+          dy *= 0.7071;
+        }
+
+        player.moving = !!(dx || dy);
+        if (player.moving) {
+          player.fTimer += dt;
+          if (player.fTimer > 0.18) {
+            player.frame ^= 1;
+            player.fTimer = 0;
+          }
+        }
+
+        const spd = player.spd * (player.lv > 2 ? 1.15 : 1) * dt;
+        const nx = player.wx + dx * spd;
+        const ny = player.wy + dy * spd;
+
+        const ok = (x, y) => {
+          const pts = [
+            [x - 0.3, y - 0.3],
+            [x + 0.3, y - 0.3],
+            [x - 0.3, y + 0.3],
+            [x + 0.3, y + 0.3],
+          ];
+          return pts.every(([px, py]) =>
+            WALKABLE.has(tget(Math.floor(px), Math.floor(py))),
+          );
+        };
+
+        if (ok(nx, player.wy))
+          player.wx = Math.max(0.4, Math.min(COLS - 0.4, nx));
+        if (ok(player.wx, ny))
+          player.wy = Math.max(0.4, Math.min(ROWS - 0.4, ny));
+
+        // chest
+        if (tget(Math.floor(player.wx), Math.floor(player.wy)) === T.CHEST) {
+          GS = "treasure";
+          showOvr("oTreasure");
+          return;
+        }
+
+        // monster AI + contact — stop at first contact
+        for (let i = 0; i < monsters.length; i++) {
+          if (dead.has(i)) continue;
+          const m = monsters[i];
+          const dist = Math.hypot(m.wx - player.wx, m.wy - player.wy);
+          if (dist < 5.5) m.aggro = true;
+          if (dist > 14) m.aggro = false;
+          if (m.aggro) {
+            m.mTimer += dt;
+            if (m.mTimer > 0.22) {
+              m.mTimer = 0;
+              const len = dist || 1;
+              const ms = m.boss ? 0.55 : 0.42;
+              m.wx += ((player.wx - m.wx) / len) * ms;
+              m.wy += ((player.wy - m.wy) / len) * ms;
+            }
+          }
+          if (dist < 0.85) {
+            enterBattle(i);
+            return;
+          }
+        }
+
+        if (player.mp < player.maxMp && Math.random() < 0.008)
+          player.mp = Math.min(player.maxMp, player.mp + 1);
+        refreshHUD();
+      }
+
+      // ═══ LOOP ═══
+      function loop(now) {
+        const dt = Math.min((now - lastT) / 1000, 0.05);
+        lastT = now;
+        if (GS === "world") updateWorld(dt);
+        render(now);
+        requestAnimationFrame(loop);
+      }
+
+      function startGame() {
+        buildMap();
+        initPlayer();
+        spawnMonsters();
+        refreshHUD();
+        hideOvr("oTitle");
+        GS = "world";
+      }
+
+      requestAnimationFrame((t) => {
+        lastT = t;
+        requestAnimationFrame(loop);
+      });
+    </script>
+  </body>
+</html>
